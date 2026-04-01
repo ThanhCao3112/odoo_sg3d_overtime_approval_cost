@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg3d_overtime_request_tree" model="ir.ui.view">
+        <field name="name">sg3d.overtime.request.list</field>
+        <field name="model">sg3d.overtime.request</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'" decoration-warning="state in ['to_approve','manager_approved']" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="date_start"/>
+                <field name="hours"/>
+                <field name="factor"/>
+                  <field name="overtime_cost" sum="Total Cost" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'draft'" 
+                       decoration-warning="state in ['to_approve','manager_approved']" 
+                       decoration-success="state == 'approved'" 
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sg3d_overtime_request_form" model="ir.ui.view">
+        <field name="name">sg3d.overtime.request.form</field>
+        <field name="model">sg3d.overtime.request</field>
+        <field name="arch" type="xml">
+            <form string="Yêu cầu Tăng ca">
+                <header>
+                    <button name="action_submit" string="Gửi duyệt" type="object" class="oe_highlight" invisible="state not in ['draft','rejected']"/>
+                    <button name="action_approve_manager" string="Quản lý duyệt" type="object" class="btn-primary" invisible="state != 'to_approve'"/>
+                    <button name="action_approve_hr" string="HR duyệt" type="object" class="btn-primary" invisible="state != 'manager_approved'"/>
+                    <button name="action_reject" string="Từ chối" type="object" invisible="state not in ['draft','to_approve','manager_approved']"/>
+                    <button name="action_draft" string="Chuyển về Nháp" type="object" invisible="state != 'rejected'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,manager_approved,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <notebook>
+                        <page string="Thông tin OT">
+                            <group>
+                                <group>
+                                    <field name="employee_id" readonly="state == 'approved'"/>
+                                    <field name="project_id" readonly="state == 'approved'"/>
+                                    <field name="task_id" readonly="state == 'approved'"/>
+                                </group>
+                                <group>
+                                    <field name="date_start" readonly="state == 'approved'"/>
+                                    <field name="date_end" readonly="state == 'approved'"/>
+                                    <field name="hours" readonly="1" force_save="1"/>
+                                    <field name="factor" readonly="state == 'approved'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Phê duyệt &amp; Chi phí">
+                            <group>
+                                <group string="Người duyệt">
+                                    <field name="approver_id" readonly="state not in ['draft','rejected']"/>
+                                    <field name="hr_approver_id" readonly="state not in ['draft','rejected']"/>
+                                </group>
+                                <group string="Timestamps">
+                                    <field name="manager_approved_at" readonly="1"/>
+                                    <field name="hr_approved_at" readonly="1"/>
+                                </group>
+                                <group string="Chi phí OT" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin">
+                                    <field name="hourly_cost_at_time" readonly="1" force_save="1"/>
+                                    <field name="overtime_cost" readonly="1" force_save="1"/>
+                                </group>
+                            </group>
+                            <group string="Ghi chú">
+                                <field name="reject_reason" nolabel="1" readonly="state != 'rejected'" placeholder="Lý do từ chối (nếu có)" style="width: 100%; height: 80px;"/>
+                                <field name="rejected_by_id" readonly="1" invisible="state != 'rejected'"/>
+                                <field name="rejected_stage" readonly="1" invisible="state != 'rejected'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Quick submit form (embedded trong task OT tab) -->
+    <record id="view_sg3d_overtime_request_quick_submit" model="ir.ui.view">
+        <field name="name">sg3d.overtime.request.quick.submit</field>
+        <field name="model">sg3d.overtime.request</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Gửi duyệt OT" class="sg3d-ot-quick-form">
+                <group>
+                    <group>
+                        <field name="employee_id" required="1"/>
+                        <field name="date_start" required="1"/>
+                        <field name="date_end" required="1"/>
+                        <field name="factor" required="1"/>
+                    </group>
+                    <group>
+                        <field name="approver_id" string="Người duyệt Cấp 1" required="1"/>
+                        <field name="hr_approver_id" string="Người duyệt Cấp 2" required="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_submit" string="Gửi duyệt" type="object" class="btn btn-primary"/>
+                    <button string="Hủy" class="btn btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sg3d_overtime_request_search" model="ir.ui.view">
+        <field name="name">sg3d.overtime.request.search</field>
+        <field name="model">sg3d.overtime.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <filter string="Chờ duyệt" name="to_approve" domain="[('state', '=', 'to_approve')]"/>
+                <filter string="QL đã duyệt" name="manager_approved" domain="[('state', '=', 'manager_approved')]"/>
+                <filter string="Đã duyệt" name="approved" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter string="Nhân viên" name="group_employee" domain="[]" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Dự án" name="group_project" domain="[]" context="{'group_by': 'project_id'}"/>
+                    <filter string="Trạng thái" name="group_state" domain="[]" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_task_form2_inherited_overtime" model="ir.ui.view">
+        <field name="name">project.task.form.inherited.overtime</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="page_overtime" string="Làm thêm giờ (OT)">
+                    <group>
+                        <group string="Tổng hợp thời gian">
+                            <field name="total_ot_hours_approved"/>
+                        </group>
+                        <group string="Chờ duyệt">
+                            <field name="total_ot_hours_pending"/>
+                        </group>
+                    </group>
+
+                    <field name="overtime_request_ids" mode="list,form" context="{'default_project_id': project_id, 'default_task_id': id, 'form_view_ref': 'sg3d_overtime_approval_cost.view_sg3d_overtime_request_quick_submit'}">
+                        <list editable="bottom" decoration-warning="state in ['to_approve','manager_approved']" decoration-success="state == 'approved'">
+                            <field name="name"/>
+                            <field name="employee_id"/>
+                            <field name="project_id" optional="hide"/>
+                            <field name="task_id" optional="hide"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="hours"/>
+                            <field name="factor"/>
+                            <field name="approver_id" readonly="state not in ['draft','rejected']" optional="show"/>
+                            <field name="hr_approver_id" readonly="state not in ['draft','rejected']" optional="show"/>
+                            <field name="overtime_cost" sum="Tổng chi phí" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
+                            <button name="action_submit" type="object" string="Gửi duyệt" class="btn-link" invisible="state not in ['draft','rejected']"/>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'draft'"
+                                   decoration-warning="state in ['to_approve','manager_approved']"
+                                   decoration-success="state == 'approved'"
+                                   decoration-danger="state == 'rejected'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg3d_overtime_request_user,sg3d.overtime.request.user,model_sg3d_overtime_request,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,0
+access_sg3d_overtime_request_admin,sg3d.overtime.request.admin,model_sg3d_overtime_request,sg3d_overtime_approval_cost.group_sg3d_ot_admin,1,1,1,1
+access_sg3d_ot_reject_wizard_user,sg3d.ot.reject.wizard.user,model_sg3d_ot_reject_wizard,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,1

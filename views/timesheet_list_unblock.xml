@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_timesheet_task_timesheet_list_override" model="ir.ui.view">
+        <field name="name">task.timesheet.list.unblock.delete</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">99</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree"/>
+        <field name="arch" type="xml">
+            <!-- Ensure delete button is visible in task Timesheets internal list (not portal) -->
+            <xpath expr="//list" position="attributes">
+                <attribute name="delete">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
