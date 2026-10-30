@@ -17,6 +17,9 @@ class OvertimeApproveWizard(models.TransientModel):
         
         if self.approved_hours <= 0:
             raise ValidationError(_('Số giờ duyệt phải lớn hơn 0. Nếu bạn muốn từ chối Phiếu OT này, vui lòng hủy Popup này và bấm nút "Từ chối".'))
+
+        if self.approved_hours > self.original_hours:
+            raise ValidationError(_('Số giờ được duyệt (%(approved)s giờ) không thể lớn hơn Số giờ đề xuất gốc (%(original)s giờ). Nếu nhân viên làm thêm nhiều hơn, vui lòng yêu cầu nhân viên tạo phiếu OT bổ sung.', approved=self.approved_hours, original=self.original_hours))
             
         if self.approved_hours != self.original_hours and (not self.reason or not self.reason.strip()):
             raise ValidationError(_('Số giờ được duyệt (%(approved)s) khác với Số giờ đề xuất gốc (%(original)s). Vui lòng điền Ghi chú để giải thích lý do.', approved=self.approved_hours, original=self.original_hours))

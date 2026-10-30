@@ -50,6 +50,7 @@
             <form string="Yêu cầu Tăng ca">
                 <header>
                     <button name="action_submit" string="Gửi duyệt" type="object" class="oe_highlight" invisible="state not in ['draft','rejected']"/>
+                    <button name="action_cancel_to_draft" string="Hủy gửi &amp; Về nháp" type="object" invisible="state != 'to_approve'" confirm="Bạn có chắc chắn muốn rút phiếu này về trạng thái Mới tạo để chỉnh sửa?"/>
                     <button name="action_approve_wizard_open" string="Quản lý duyệt" type="object" class="btn-primary" invisible="state != 'to_approve'"/>
                     <button name="action_approve_wizard_open" string="HR duyệt" type="object" class="btn-primary" invisible="state != 'manager_approved'"/>
                     <button name="action_reject" string="Từ chối" type="object" invisible="state not in ['to_approve','manager_approved']"/>
@@ -83,17 +84,17 @@
                         <page string="Thông tin OT" name="page_main_info">
                             <group>
                                 <group string="Đối tượng &amp; Dự án">
-                                    <field name="employee_id" readonly="state == 'approved'"/>
-                                    <field name="project_id" readonly="state == 'approved'"/>
-                                    <field name="task_id" readonly="state == 'approved'"/>
-                                    <field name="is_holiday" readonly="state == 'approved'"/>
+                                    <field name="employee_id" readonly="state not in ['draft','rejected']"/>
+                                    <field name="project_id" readonly="state not in ['draft','rejected']"/>
+                                    <field name="task_id" readonly="state not in ['draft','rejected']"/>
+                                    <field name="is_holiday" readonly="state not in ['draft','rejected']"/>
                                 </group>
                                 <group string="Thời gian &amp; Hệ số">
-                                    <field name="date_start" readonly="state == 'approved'"/>
-                                    <field name="date_end" readonly="state == 'approved'"/>
+                                    <field name="date_start" readonly="state not in ['draft','rejected']"/>
+                                    <field name="date_end" readonly="state not in ['draft','rejected']"/>
                                     <field name="hours" string="Tổng giờ đề xuất" readonly="1" force_save="1"/>
                                     <field name="approved_hours" readonly="1" force_save="1" invisible="state in ('draft', 'to_approve')"/>
-                                    <field name="factor" string="Hệ số OT" readonly="state == 'approved'"/>
+                                    <field name="factor" string="Hệ số OT" readonly="1" force_save="1"/>
                                 </group>
                             </group>
 
@@ -109,15 +110,17 @@
                         </page>
 
                         <page string="Chi tiết Phân bổ Hệ số" name="page_split_lines">
-                            <field name="line_ids" readonly="state == 'approved'">
+                            <field name="line_ids" readonly="1">
                                 <list string="Chi tiết Khung giờ &amp; Hệ số" decoration-info="factor == 1.5" decoration-warning="factor == 2.0" decoration-danger="factor == 3.0">
                                     <field name="name"/>
                                     <field name="date_from"/>
                                     <field name="date_to"/>
-                                    <field name="hours" string="Số giờ"/>
+                                    <field name="hours" string="Giờ đề xuất"/>
+                                    <field name="approved_hours" string="Giờ duyệt" optional="show"/>
                                     <field name="factor" string="Hệ số"/>
                                     <field name="hourly_cost_at_time" string="Đơn giá / Giờ" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
-                                    <field name="cost" string="Chi phí OT" sum="Tổng chi phí" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
+                                    <field name="cost" string="Chi phí đề xuất" sum="Tổng đề xuất" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
+                                    <field name="approved_cost" string="Chi phí duyệt" sum="Tổng chi phí" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
                                 </list>
                             </field>
                         </page>

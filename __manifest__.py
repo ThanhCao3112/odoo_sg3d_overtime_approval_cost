@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'SG3D Overtime Approval & Cost',
-    'version': '1.0.15',
+    'version': '1.0.16',
     'summary': 'Quản lý yêu cầu làm thêm giờ, approval 2 cấp, bảng quy tắc hệ số OT linh động và tính chi phí OT',
     'description': """
         Module quản lý Overtime (OT):

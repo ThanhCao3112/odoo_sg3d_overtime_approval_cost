@@ -10,3 +10,7 @@ class ResConfigSettings(models.TransientModel):
         default=26,
         help="Ngày bắt đầu chu kỳ lương (mặc định là 26). Dùng để tính đơn giá giờ OT."
     )
+
+    def action_sync_all_ot_data(self):
+        """Nút bấm 1-click cho Quản trị viên để chuẩn hóa và tính lại chi phí OT."""
+        return self.env['sg3d.overtime.request'].action_recompute_all_ot_costs()

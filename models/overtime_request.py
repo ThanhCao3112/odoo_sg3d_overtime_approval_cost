@@ -20,12 +20,12 @@ class OvertimeRequest(models.Model):
     
     date_start = fields.Datetime(string='Bắt đầu', required=True)
     date_end = fields.Datetime(string='Kết thúc', required=True)
-    hours = fields.Float(string='Giờ đề xuất', compute='_compute_hours', store=True, readonly=False)
+    hours = fields.Float(string='Giờ đề xuất', compute='_compute_hours', store=True, readonly=True)
     approved_hours = fields.Float(string='Giờ duyệt', tracking=True)
     manager_note = fields.Text(string='Ghi chú duyệt', tracking=True)
     
     is_holiday = fields.Boolean(string='Ngày Lễ / Tết (Hệ số 3.0)', default=False, tracking=True, help='Đánh dấu nếu ca OT diễn ra vào ngày nghỉ Lễ/Tết theo quy định.')
-    factor = fields.Float(string='Hệ số OT', required=True, default=1.5, tracking=True, help='Hệ số OT bình quân hoặc hệ số ca làm việc (Ngày thường: 1.5, T7/CN: 2.0, Ngày lễ: 3.0).')
+    factor = fields.Float(string='Hệ số OT', compute='_compute_factor', store=True, readonly=True, help='Hệ số OT bình quân tính từ bảng chi tiết khung giờ.')
     hourly_cost_at_time = fields.Float(string='Lương OT / Giờ (Freeze)', readonly=True, tracking=True, help='Ghi nhận cứng mức lương/giờ lúc tạo hoặc sửa OT.')
     overtime_cost = fields.Float(string='Tổng Chi phí OT', compute='_compute_overtime_cost', store=True)
 
@@ -127,19 +127,36 @@ class OvertimeRequest(models.Model):
                 vals['hourly_cost_at_time'] = emp.sudo().hourly_cost if 'hourly_cost' in emp._fields else 0.0
         records = super(OvertimeRequest, self).create(vals_list)
         for rec in records:
-            if not rec.line_ids and rec.date_start and rec.date_end:
+            if rec.date_start and rec.date_end:
                 rec._sync_split_lines()
         return records
 
     def write(self, vals):
+        important_fields = ['employee_id', 'date_start', 'date_end', 'project_id', 'task_id', 'is_holiday']
+        date_fields_changed = bool({'date_start', 'date_end', 'is_holiday'}.intersection(vals.keys()))
+
+        # Ngăn chặn nhân viên tự ý sửa khi phiếu đã gửi duyệt (trừ admin hoặc các trường thuộc luồng phê duyệt)
+        if any(f in vals for f in important_fields) and not self.env.is_admin():
+            for rec in self:
+                if rec.state in ('to_approve', 'manager_approved', 'approved'):
+                    allowed_writes = {'approved_hours', 'manager_note', 'state', 'manager_approved_at', 'hr_approved_at', 'reject_reason', 'rejected_by_id', 'rejected_stage', 'timesheet_line_id'}
+                    forbidden_fields = set(vals.keys()) - allowed_writes
+                    if forbidden_fields:
+                        raise UserError(_("Phiếu OT '%s' đang trong luồng phê duyệt hoặc đã duyệt, không thể chỉnh sửa thông tin ca làm việc. Vui lòng bấm 'Hủy gửi & Về nháp' nếu muốn điều chỉnh.") % rec.name)
+
         res = super(OvertimeRequest, self).write(vals)
-        important_fields = ['employee_id', 'date_start', 'date_end', 'hours', 'factor', 'project_id', 'task_id']
+
+        # Tự động đồng bộ lại line_ids nếu date_start, date_end hoặc is_holiday thay đổi
+        if date_fields_changed:
+            for rec in self:
+                rec._sync_split_lines()
+
         if any(f in vals for f in important_fields):
             for rec in self:
-                if rec.state == 'approved':
+                if rec.state == 'approved' and not vals.get('state'):
                     rec._remove_ot_timesheet_line()
                     rec.state = 'to_approve'
-                if 'employee_id' in vals or not rec.hourly_cost_at_time:
+                if 'employee_id' in vals or not rec.hourly_cost_at_time or rec.hourly_cost_at_time <= 0:
                     rec.hourly_cost_at_time = rec.employee_id.sudo().hourly_cost if 'hourly_cost' in rec.employee_id._fields else 0.0
         return res
 
@@ -264,14 +281,20 @@ class OvertimeRequest(models.Model):
             if rec.date_start and rec.date_end:
                 split_lines = rec._compute_split_lines(rec.date_start, rec.date_end, rec.is_holiday)
                 valid_lines = [l for l in split_lines if not l.get('is_work_hour')]
-                rec.line_ids = [(5, 0, 0)] + [(0, 0, {
+                # Xóa sạch các dòng cũ trong DB để tránh rác / kẹt số giờ cũ
+                rec.line_ids.unlink()
+                # Tạo các dòng mới chuẩn xác
+                line_vals = [{
+                    'request_id': rec.id,
                     'name': l['name'],
                     'date_from': l['date_from'],
                     'date_to': l['date_to'],
                     'hours': l['hours'],
                     'factor': l['factor'],
                     'rule_id': l.get('rule_id'),
-                }) for l in valid_lines]
+                } for l in valid_lines]
+                if line_vals:
+                    self.env['sg3d.overtime.request.line'].create(line_vals)
 
     @api.onchange('date_start', 'date_end', 'is_holiday')
     def _onchange_dates_split_lines(self):
@@ -333,6 +356,32 @@ class OvertimeRequest(models.Model):
             else:
                 rec.hours = 0.0
 
+    @api.depends('line_ids.hours', 'line_ids.factor', 'date_start', 'date_end', 'is_holiday')
+    def _compute_factor(self):
+        for rec in self:
+            if rec.line_ids:
+                total_h = sum(rec.line_ids.mapped('hours'))
+                if total_h > 0:
+                    weighted = sum(l.hours * l.factor for l in rec.line_ids)
+                    rec.factor = round(weighted / total_h, 2)
+                else:
+                    rec.factor = 1.5
+            elif rec.date_start:
+                user_tz = rec._get_user_tz()
+                try:
+                    start_dt = pytz.utc.localize(rec.date_start).astimezone(user_tz)
+                except Exception:
+                    start_dt = rec.date_start
+                wday = start_dt.weekday()
+                if rec.is_holiday:
+                    rec.factor = 3.0
+                elif wday in (5, 6):
+                    rec.factor = 2.0
+                else:
+                    rec.factor = 1.5
+            else:
+                rec.factor = 1.5
+
     @api.depends('line_ids.hours', 'line_ids.factor')
     def _compute_factor_hours(self):
         for rec in self:
@@ -348,16 +397,21 @@ class OvertimeRequest(models.Model):
             if rec.hours > 24.0:
                 raise ValidationError(_("Không thể tăng ca quá 24 giờ trong một phiên. (Vui lòng tách phiếu theo ngày nếu làm việc liên tục)."))
 
-    @api.depends('approved_hours', 'hours', 'factor', 'hourly_cost_at_time', 'state', 'line_ids.cost', 'line_ids.hours', 'line_ids.factor')
+    @api.depends('approved_hours', 'hours', 'factor', 'hourly_cost_at_time', 'state', 'line_ids.cost', 'line_ids.hours', 'line_ids.factor', 'line_ids.approved_cost')
     def _compute_overtime_cost(self):
         for rec in self:
             if rec.state == 'approved':
-                if rec.line_ids:
-                    total_prop_hours = rec.hours or sum(rec.line_ids.mapped('hours')) or 1.0
-                    ratio = (rec.approved_hours / total_prop_hours) if rec.approved_hours else 1.0
-                    rec.overtime_cost = sum(rec.line_ids.mapped('cost')) * ratio
+                hourly_cost = rec.hourly_cost_at_time or (rec.employee_id.sudo().hourly_cost if 'hourly_cost' in rec.employee_id._fields else 0.0)
+                if not rec.hourly_cost_at_time and hourly_cost:
+                    rec.hourly_cost_at_time = hourly_cost
+                    
+                approved_h = rec.approved_hours if rec.approved_hours is not None and rec.approved_hours > 0 else rec.hours
+                
+                if rec.line_ids and rec.hours > 0:
+                    ratio = approved_h / rec.hours
+                    rec.overtime_cost = round(sum(rec.line_ids.mapped('cost')) * ratio, 2)
                 else:
-                    rec.overtime_cost = (rec.approved_hours or 0.0) * (rec.hourly_cost_at_time or 0.0) * (rec.factor or 1.0)
+                    rec.overtime_cost = round(approved_h * (rec.factor or 1.0) * hourly_cost, 2)
             else:
                 rec.overtime_cost = 0.0
 
@@ -635,13 +689,62 @@ class OvertimeRequest(models.Model):
             'hr_approved_at': False,
         })
 
+    def action_cancel_to_draft(self):
+        """Cho phép người tạo hoặc quản lý rút phiếu chờ duyệt về nháp để sửa đổi."""
+        for rec in self:
+            if rec.state != 'to_approve':
+                raise UserError(_("Chỉ có thể hủy gửi các yêu cầu đang Chờ duyệt Cấp 1."))
+            if rec.create_uid != self.env.user and not self.env.is_admin() and self.env.user != rec.approver_id:
+                raise UserError(_("Bạn không có quyền rút phiếu OT này về nháp."))
+            rec.action_draft()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Đã rút về nháp'),
+                'message': _('Yêu cầu OT đã được chuyển về trạng thái Mới tạo. Bạn có thể chỉnh sửa và gửi lại.'),
+                'type': 'info',
+                'sticky': False,
+            }
+        }
+
     def _compute_ot_amount(self):
         self.ensure_one()
-        if self.line_ids:
-            total_prop_hours = self.hours or sum(self.line_ids.mapped('hours')) or 1.0
-            ratio = (self.approved_hours / total_prop_hours) if self.approved_hours else 1.0
-            return sum(self.line_ids.mapped('cost')) * ratio
-        return (self.hourly_cost_at_time or 0.0) * (self.approved_hours or 0.0) * (self.factor or 1.0)
+        hourly_cost = self.hourly_cost_at_time or (self.employee_id.sudo().hourly_cost if 'hourly_cost' in self.employee_id._fields else 0.0)
+        approved_h = self.approved_hours if self.approved_hours is not None and self.approved_hours > 0 else self.hours
+        if self.line_ids and self.hours > 0:
+            ratio = approved_h / self.hours
+            return round(sum(self.line_ids.mapped('cost')) * ratio, 2)
+        return round(approved_h * (self.factor or 1.0) * hourly_cost, 2)
+
+    @api.model
+    def action_recompute_all_ot_costs(self):
+        """Hàm dùng cho Migration hoặc chạy thủ công để chuẩn hóa toàn bộ dữ liệu OT."""
+        records = self.search([])
+        count = 0
+        for rec in records:
+            if rec.date_start and rec.date_end:
+                rec._sync_split_lines()
+            if not rec.hourly_cost_at_time or rec.hourly_cost_at_time <= 0:
+                if rec.employee_id:
+                    rec.hourly_cost_at_time = rec.employee_id.sudo().hourly_cost if 'hourly_cost' in rec.employee_id._fields else 0.0
+            if rec.state == 'approved':
+                if not rec.approved_hours or rec.approved_hours <= 0:
+                    rec.approved_hours = rec.hours
+                rec._compute_overtime_cost()
+                rec._generate_timesheet()
+            count += 1
+        _logger.info("SG3D OT: Đã đồng bộ và chuẩn hóa thành công %s phiếu OT.", count)
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Hoàn tất'),
+                'message': _('Đã chuẩn hóa và đồng bộ thành công %s phiếu OT trên toàn hệ thống!') % count,
+                'type': 'success',
+                'sticky': False,
+            }
+        }
 
     def _remove_ot_timesheet_line(self):
         timesheet_env = self.env['account.analytic.line']
