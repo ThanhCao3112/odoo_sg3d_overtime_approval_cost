@@ -24,10 +24,11 @@
                             <field name="task_id" optional="hide"/>
                             <field name="date_start"/>
                             <field name="date_end"/>
-                            <field name="hours"/>
+                            <field name="hours" string="Giờ đề xuất"/>
+                            <field name="approved_hours" column_invisible="True"/>
                             <field name="factor"/>
-                            <field name="approver_id" readonly="state not in ['draft','rejected']" optional="show"/>
-                            <field name="hr_approver_id" readonly="state not in ['draft','rejected']" optional="show"/>
+                            <field name="approver_id" readonly="state not in ['draft','rejected']" required="1" optional="show"/>
+                            <field name="hr_approver_id" readonly="state not in ['draft','rejected']" required="1" optional="show"/>
                             <field name="overtime_cost" sum="Tổng chi phí" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
                             <button name="action_submit" type="object" string="Gửi duyệt" class="btn-link" invisible="state not in ['draft','rejected']"/>
                             <field name="state" widget="badge"

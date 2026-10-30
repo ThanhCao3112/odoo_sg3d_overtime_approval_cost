@@ -10,11 +10,8 @@
                 <filter name="is_regular_time" string="Regular Time" domain="['|', ('is_overtime', '=', False), ('is_overtime', '=', None)]"/>
                 <separator/>
             </xpath>
-            <xpath expr="//group[@name='groupby']" position="before">
-                <field name="work_factor_label"/>
-            </xpath>
             <xpath expr="//group[@name='groupby']" position="inside">
-                <filter string="Nhóm hệ số giờ" name="groupby_work_factor" domain="[]" context="{'group_by': 'work_factor_label'}"/>
+                <filter string="Nhóm hệ số giờ" name="groupby_ot_factor" domain="[]" context="{'group_by': 'ot_factor'}"/>
             </xpath>
         </field>
     </record>
@@ -29,7 +26,6 @@
                 <field name="project_id"/>
                 <field name="task_id"/>
                 <field name="unit_amount" string="OT Hours"/>
-                <field name="work_factor_label"/>
                 <field name="ot_factor"/>
                 <field name="ot_base_cost"/>
                 <field name="ot_total_cost"/>

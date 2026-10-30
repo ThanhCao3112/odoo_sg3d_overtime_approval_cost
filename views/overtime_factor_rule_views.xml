@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg3d_overtime_factor_rule_tree" model="ir.ui.view">
+        <field name="name">sg3d.overtime.factor.rule.list</field>
+        <field name="model">sg3d.overtime.factor.rule</field>
+        <field name="arch" type="xml">
+            <list string="Quy tắc Hệ số OT" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="day_type"/>
+                <field name="hour_from" widget="float_time"/>
+                <field name="hour_to" widget="float_time"/>
+                <field name="rule_type" widget="badge" decoration-success="rule_type == 'ot'" decoration-warning="rule_type == 'work_hour'"/>
+                <field name="factor"/>
+                <field name="warning_msg"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sg3d_overtime_factor_rule_form" model="ir.ui.view">
+        <field name="name">sg3d.overtime.factor.rule.form</field>
+        <field name="model">sg3d.overtime.factor.rule</field>
+        <field name="arch" type="xml">
+            <form string="Quy tắc Hệ số OT">
+                <sheet>
+                    <widget name="web_ribbon" title="Đã tắt" bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Tên quy tắc"/>
+                        <h1>
+                            <field name="name" placeholder="VD: Chiều Thứ 7 - Tăng ca cuối tuần"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Phạm vi áp dụng">
+                            <field name="day_type"/>
+                            <field name="sequence"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Khung giờ &amp; Hệ số">
+                            <label for="hour_from" string="Khung giờ áp dụng"/>
+                            <div class="o_row">
+                                <field name="hour_from" widget="float_time"/>
+                                <span> đến </span>
+                                <field name="hour_to" widget="float_time"/>
+                            </div>
+                            <field name="rule_type"/>
+                            <field name="factor" invisible="rule_type == 'work_hour'"/>
+                        </group>
+                    </group>
+                    <group string="Thông báo cảnh báo (nếu vi phạm khung giờ)">
+                        <field name="warning_msg" nolabel="1" placeholder="Nhập câu thông báo cảnh báo hiển thị cho nhân viên nếu chọn vào khung giờ này..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sg3d_overtime_factor_rule" model="ir.actions.act_window">
+        <field name="name">Quy tắc Hệ số OT</field>
+        <field name="res_model">sg3d.overtime.factor.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo quy tắc tính hệ số tăng ca (OT) hoặc khung giờ làm việc tiêu chuẩn!
+            </p>
+        </field>
+    </record>
+</odoo>

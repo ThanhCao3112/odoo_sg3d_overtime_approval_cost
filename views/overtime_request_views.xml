@@ -4,21 +4,42 @@
         <field name="name">sg3d.overtime.request.list</field>
         <field name="model">sg3d.overtime.request</field>
         <field name="arch" type="xml">
-            <list decoration-info="state == 'draft'" decoration-warning="state in ['to_approve','manager_approved']" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+            <list delete="1" decoration-info="state == 'draft'" decoration-warning="state in ['to_approve','manager_approved']" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <header>
+                    <button name="action_mass_approve" string="Duyệt nhanh" type="object" class="btn-primary" />
+                </header>
                 <field name="name"/>
                 <field name="employee_id"/>
                 <field name="project_id"/>
                 <field name="task_id"/>
                 <field name="date_start"/>
-                <field name="hours"/>
+                <field name="hours" string="Giờ đề xuất"/>
+                <field name="approved_hours"/>
                 <field name="factor"/>
-                  <field name="overtime_cost" sum="Total Cost" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
+                <field name="hours_1_5" optional="hide"/>
+                <field name="hours_2_0" optional="hide"/>
+                <field name="hours_3_0" optional="hide"/>
+                <field name="overtime_cost" sum="Total Cost" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
                 <field name="state" widget="badge" 
                        decoration-info="state == 'draft'" 
                        decoration-warning="state in ['to_approve','manager_approved']" 
                        decoration-success="state == 'approved'" 
                        decoration-danger="state == 'rejected'"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_sg3d_overtime_request_calendar" model="ir.ui.view">
+        <field name="name">sg3d.overtime.request.calendar</field>
+        <field name="model">sg3d.overtime.request</field>
+        <field name="arch" type="xml">
+            <calendar string="Lịch Tăng ca" date_start="date_start" date_stop="date_end" color="state" mode="month" js_class="sg3d_ot_calendar">
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="hours"/>
+                <field name="state"/>
+            </calendar>
         </field>
     </record>
 
@@ -29,39 +50,90 @@
             <form string="Yêu cầu Tăng ca">
                 <header>
                     <button name="action_submit" string="Gửi duyệt" type="object" class="oe_highlight" invisible="state not in ['draft','rejected']"/>
-                    <button name="action_approve_manager" string="Quản lý duyệt" type="object" class="btn-primary" invisible="state != 'to_approve'"/>
-                    <button name="action_approve_hr" string="HR duyệt" type="object" class="btn-primary" invisible="state != 'manager_approved'"/>
-                    <button name="action_reject" string="Từ chối" type="object" invisible="state not in ['draft','to_approve','manager_approved']"/>
-                    <button name="action_draft" string="Chuyển về Nháp" type="object" invisible="state != 'rejected'"/>
+                    <button name="action_approve_wizard_open" string="Quản lý duyệt" type="object" class="btn-primary" invisible="state != 'to_approve'"/>
+                    <button name="action_approve_wizard_open" string="HR duyệt" type="object" class="btn-primary" invisible="state != 'manager_approved'"/>
+                    <button name="action_reject" string="Từ chối" type="object" invisible="state not in ['to_approve','manager_approved']"/>
+                    <button name="action_draft" string="Hủy duyệt &amp; Về nháp" type="object" invisible="state != 'approved'" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin" confirm="Hành động này sẽ xóa Timesheet liên quan và đưa phiếu về trạng thái Mới tạo. Bạn có chắc chắn?"/>
+                    <button name="action_draft" string="Về nháp" type="object" invisible="state != 'rejected'"/>
+                    <button name="action_delete_ot" string="Xóa" type="object" class="btn-danger" invisible="state not in ['draft','to_approve','rejected']" confirm="Bạn có chắc chắn muốn xóa phiếu OT này?"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,manager_approved,approved,rejected"/>
                 </header>
                 <sheet>
+                    <!-- Banner Alert Hướng Dẫn Quy Định -->
+                    <div class="alert alert-info mb-3" role="alert" invisible="state not in ['draft','rejected']" style="border-left: 5px solid #0dcaf0;">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-info-circle fa-2x me-3 text-info"/>
+                            <div>
+                                <strong class="fs-6">HƯỚNG DẪN GỬI DUYỆT TĂNG CA (OT):</strong>
+                                <ul class="mb-0 mt-1 ps-3">
+                                    <li><strong>Quy định hệ số:</strong> Ngày thường (T2–T6): <strong>1.5</strong> | Chiều Thứ 7 (từ 12h00) &amp; Chủ Nhật: <strong>2.0</strong> | Ngày Lễ/Tết: <strong>3.0</strong></li>
+                                    <li><strong>Lưu ý sáng Thứ 7:</strong> Thời gian 08:00 – 12:00 sáng Thứ 7 là giờ làm việc hành chính tiêu chuẩn, không tính OT.</li>
+                                    <li><strong>Kết quả công việc:</strong> Bắt buộc cập nhật đầy đủ nội dung và sản phẩm tại tab <strong>"Kết quả"</strong> trước khi gửi phê duyệt.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
                         </h1>
                     </div>
                     <notebook>
-                        <page string="Thông tin OT">
+                        <page string="Thông tin OT" name="page_main_info">
                             <group>
-                                <group>
+                                <group string="Đối tượng &amp; Dự án">
                                     <field name="employee_id" readonly="state == 'approved'"/>
                                     <field name="project_id" readonly="state == 'approved'"/>
                                     <field name="task_id" readonly="state == 'approved'"/>
+                                    <field name="is_holiday" readonly="state == 'approved'"/>
                                 </group>
-                                <group>
+                                <group string="Thời gian &amp; Hệ số">
                                     <field name="date_start" readonly="state == 'approved'"/>
                                     <field name="date_end" readonly="state == 'approved'"/>
-                                    <field name="hours" readonly="1" force_save="1"/>
-                                    <field name="factor" readonly="state == 'approved'"/>
+                                    <field name="hours" string="Tổng giờ đề xuất" readonly="1" force_save="1"/>
+                                    <field name="approved_hours" readonly="1" force_save="1" invisible="state in ('draft', 'to_approve')"/>
+                                    <field name="factor" string="Hệ số OT" readonly="state == 'approved'"/>
+                                </group>
+                            </group>
+
+                            <group string="Tổng hợp Phân bổ Giờ theo Hệ số" invisible="not line_ids">
+                                <group>
+                                    <field name="hours_1_5" string="Giờ Ngày thường (1.5)" readonly="1"/>
+                                    <field name="hours_2_0" string="Giờ Cuối tuần (2.0)" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="hours_3_0" string="Giờ Ngày Lễ/Tết (3.0)" readonly="1"/>
                                 </group>
                             </group>
                         </page>
-                        <page string="Phê duyệt &amp; Chi phí">
+
+                        <page string="Chi tiết Phân bổ Hệ số" name="page_split_lines">
+                            <field name="line_ids" readonly="state == 'approved'">
+                                <list string="Chi tiết Khung giờ &amp; Hệ số" decoration-info="factor == 1.5" decoration-warning="factor == 2.0" decoration-danger="factor == 3.0">
+                                    <field name="name"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="hours" string="Số giờ"/>
+                                    <field name="factor" string="Hệ số"/>
+                                    <field name="hourly_cost_at_time" string="Đơn giá / Giờ" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
+                                    <field name="cost" string="Chi phí OT" sum="Tổng chi phí" groups="sg3d_overtime_approval_cost.group_sg3d_ot_admin"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Kết quả" name="page_task_result">
+                            <div class="oc_clear"/>
+                            <field name="task_result" readonly="state == 'approved'" nolabel="1"
+                                   widget="html" class="oe_field_html_text"
+                                   placeholder="Vui lòng nhập chi tiết kết quả thực hiện, sản phẩm bàn giao của ca làm việc tại đây... (Bắt buộc trước khi gửi duyệt)"/>
+                        </page>
+
+                        <page string="Phê duyệt &amp; Chi phí" name="page_approval_cost">
                             <group>
                                 <group string="Người duyệt">
-                                    <field name="approver_id" readonly="state not in ['draft','rejected']"/>
-                                    <field name="hr_approver_id" readonly="state not in ['draft','rejected']"/>
+                                    <field name="approver_id" readonly="state not in ['draft','rejected']" required="1"/>
+                                    <field name="hr_approver_id" readonly="state not in ['draft','rejected']" required="1"/>
                                 </group>
                                 <group string="Timestamps">
                                     <field name="manager_approved_at" readonly="1"/>
@@ -73,13 +145,15 @@
                                 </group>
                             </group>
                             <group string="Ghi chú">
-                                <field name="reject_reason" nolabel="1" readonly="state != 'rejected'" placeholder="Lý do từ chối (nếu có)" style="width: 100%; height: 80px;"/>
+                                <field name="manager_note" nolabel="1" readonly="1" placeholder="Ghi chú phê duyệt..." style="width: 100%; height: 60px;" invisible="not manager_note"/>
+                                <field name="reject_reason" nolabel="1" readonly="state != 'rejected'" placeholder="Lý do từ chối (nếu có)" style="width: 100%; height: 80px;" invisible="not reject_reason and state != 'rejected'"/>
                                 <field name="rejected_by_id" readonly="1" invisible="state != 'rejected'"/>
                                 <field name="rejected_stage" readonly="1" invisible="state != 'rejected'"/>
                             </group>
                         </page>
                     </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -96,13 +170,19 @@
                         <field name="employee_id" required="1"/>
                         <field name="date_start" required="1"/>
                         <field name="date_end" required="1"/>
+                        <field name="is_holiday"/>
                         <field name="factor" required="1"/>
                     </group>
                     <group>
                         <field name="approver_id" string="Người duyệt Cấp 1" required="1"/>
-                        <field name="hr_approver_id" string="Người duyệt Cấp 2" required="1"/>
+                        <field name="hr_approver_id" string="Người duyệt HR (Cấp 2)" required="1"/>
                     </group>
                 </group>
+                <notebook>
+                    <page string="Kết quả công việc" name="page_quick_result">
+                        <field name="task_result" widget="html" placeholder="Nhập kết quả công việc trước khi gửi duyệt..."/>
+                    </page>
+                </notebook>
                 <footer>
                     <button name="action_submit" string="Gửi duyệt" type="object" class="btn btn-primary"/>
                     <button string="Hủy" class="btn btn-secondary" special="cancel"/>

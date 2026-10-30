@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. Ngày thường Thứ 2 - Thứ 6 -->
+        <record id="rule_weekday_normal" model="sg3d.overtime.factor.rule">
+            <field name="name">Ngày thường (Thứ 2 - Thứ 6)</field>
+            <field name="sequence">10</field>
+            <field name="day_type">weekday</field>
+            <field name="hour_from">0.0</field>
+            <field name="hour_to">24.0</field>
+            <field name="rule_type">ot</field>
+            <field name="factor">1.5</field>
+        </record>
+
+        <!-- 2. Rạng sáng Thứ 7 (OT ca đêm 00:00 - 08:00) -->
+        <record id="rule_saturday_night" model="sg3d.overtime.factor.rule">
+            <field name="name">Rạng sáng Thứ 7 (OT ca đêm 00h00 - 08h00)</field>
+            <field name="sequence">20</field>
+            <field name="day_type">saturday</field>
+            <field name="hour_from">0.0</field>
+            <field name="hour_to">8.0</field>
+            <field name="rule_type">ot</field>
+            <field name="factor">1.5</field>
+        </record>
+
+        <!-- 3. Sáng Thứ 7 (Giờ làm việc tiêu chuẩn 08:00 - 12:00) -->
+        <record id="rule_saturday_work_hours" model="sg3d.overtime.factor.rule">
+            <field name="name">Sáng Thứ 7 - Giờ làm việc tiêu chuẩn (08h00 - 12h00)</field>
+            <field name="sequence">30</field>
+            <field name="day_type">saturday</field>
+            <field name="hour_from">8.0</field>
+            <field name="hour_to">12.0</field>
+            <field name="rule_type">work_hour</field>
+            <field name="factor">1.0</field>
+            <field name="warning_msg">Từ 08:00 đến 12:00 sáng Thứ 7 là thời gian làm việc tiêu chuẩn của công ty, không tính làm thêm giờ (OT). Ca tăng ca Thứ 7 chỉ được tính từ sau 12:00 trưa.</field>
+        </record>
+
+        <!-- 4. Chiều & Tối Thứ 7 (Tăng ca cuối tuần 12:00 - 24:00) -->
+        <record id="rule_saturday_afternoon" model="sg3d.overtime.factor.rule">
+            <field name="name">Chiều &amp; Tối Thứ 7 - Tăng ca cuối tuần (12h00 - 24h00)</field>
+            <field name="sequence">40</field>
+            <field name="day_type">saturday</field>
+            <field name="hour_from">12.0</field>
+            <field name="hour_to">24.0</field>
+            <field name="rule_type">ot</field>
+            <field name="factor">2.0</field>
+        </record>
+
+        <!-- 5. Chủ Nhật (Tăng ca cuối tuần 00:00 - 24:00) -->
+        <record id="rule_sunday_all" model="sg3d.overtime.factor.rule">
+            <field name="name">Chủ Nhật - Tăng ca cuối tuần</field>
+            <field name="sequence">50</field>
+            <field name="day_type">sunday</field>
+            <field name="hour_from">0.0</field>
+            <field name="hour_to">24.0</field>
+            <field name="rule_type">ot</field>
+            <field name="factor">2.0</field>
+        </record>
+
+        <!-- 6. Ngày Lễ / Tết (Hệ số 3.0) -->
+        <record id="rule_holiday_all" model="sg3d.overtime.factor.rule">
+            <field name="name">Ngày nghỉ Lễ / Tết theo quy định</field>
+            <field name="sequence">60</field>
+            <field name="day_type">holiday</field>
+            <field name="hour_from">0.0</field>
+            <field name="hour_to">24.0</field>
+            <field name="rule_type">ot</field>
+            <field name="factor">3.0</field>
+        </record>
+    </data>
+</odoo>

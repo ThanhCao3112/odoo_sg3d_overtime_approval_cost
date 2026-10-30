@@ -34,8 +34,6 @@ class ResUsers(models.Model):
             groups_to_add = []
             if group_user in user.group_ids and ot_user_group not in user.group_ids:
                 groups_to_add.append(ot_user_group.id)
-            if group_system in user.group_ids and ot_admin_group not in user.group_ids:
-                groups_to_add.append(ot_admin_group.id)
 
             if groups_to_add:
                 user.sudo().with_context(skip_sg3d_ot_group_sync=True).write({

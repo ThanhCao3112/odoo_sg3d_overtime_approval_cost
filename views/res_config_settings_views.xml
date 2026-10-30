@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_sg3d_ot" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sg3d.ot</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="hr.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr']" position="inside">
+                <block title="SG3D Overtime" id="sg3d_ot_settings">
+                    <setting string="Payroll Cycle" help="Set the start day of the monthly payroll cycle (e.g. 26).">
+                        <field name="sg3d_ot_payroll_cycle_day"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

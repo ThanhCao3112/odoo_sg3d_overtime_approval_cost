@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- Template 1: Gửi tới Người duyệt Cấp 1 khi nhân viên Submit OT -->
+        <record id="email_template_ot_submit_to_approver" model="mail.template">
+            <field name="name">OT: Yêu cầu tăng ca chờ duyệt Cấp 1</field>
+            <field name="model_id" ref="model_sg3d_overtime_request"/>
+            <field name="subject">📋 [OT] Yêu cầu tăng ca từ {{ object.employee_id.name }} - {{ object.name }}</field>
+            <field name="email_to">{{ object.approver_id.partner_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: #333333; max-width: 650px; margin: 0 auto;">
+    <!-- Header -->
+    <div style="background-color: #1e3a5f; color: #ffffff; padding: 25px 30px; border-radius: 8px 8px 0 0;">
+        <div style="font-size: 11px; color: #a0c4e8; margin-bottom: 8px; letter-spacing: 2px;">STAR GLOBAL 3D</div>
+        <h1 style="margin: 0; font-size: 20px; font-weight: 600;">📋 YÊU CẦU PHÊ DUYỆT TĂNG CA</h1>
+        <p style="margin: 8px 0 0; font-size: 14px; opacity: 0.9;">Chờ duyệt Cấp 1 (Quản lý)</p>
+    </div>
+
+    <!-- Body -->
+    <div style="background-color: #ffffff; padding: 30px; border: 1px solid #e0e0e0; border-top: none;">
+        <p style="margin: 0 0 20px; font-size: 15px; color: #2d3748;">
+            Xin chào <strong><t t-out="object.approver_id.name"/></strong>,
+        </p>
+        <p style="margin: 0 0 25px; font-size: 14px; color: #4a5568; line-height: 1.6;">
+            Nhân viên <strong><t t-out="object.employee_id.name"/></strong> vừa gửi yêu cầu làm thêm giờ và cần bạn xem xét phê duyệt.
+        </p>
+
+        <!-- Info Box -->
+        <div style="background-color: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <div style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px;">📊 Thông tin OT</div>
+            <table cellpadding="6" cellspacing="0" width="100%" style="font-size: 14px;">
+                <tr>
+                    <td style="color: #64748b; width: 40%;">Mã OT:</td>
+                    <td style="font-weight: 600; color: #1e3a5f;"><t t-out="object.name"/></td>
+                </tr>
+                <tr style="background-color: #f0f4f8;">
+                    <td style="color: #64748b;">Nhân viên:</td>
+                    <td style="font-weight: 600;"><t t-out="object.employee_id.name"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Dự án:</td>
+                    <td><t t-out="object.project_id.name"/></td>
+                </tr>
+                <tr style="background-color: #f0f4f8;">
+                    <td style="color: #64748b;">Công việc:</td>
+                    <td><t t-out="object.task_id.name"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Bắt đầu:</td>
+                    <td><t t-out="object.date_start"/></td>
+                </tr>
+                <tr style="background-color: #f0f4f8;">
+                    <td style="color: #64748b;">Kết thúc:</td>
+                    <td><t t-out="object.date_end"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Số giờ đề xuất:</td>
+                    <td style="font-weight: 700; color: #059669; font-size: 16px;"><t t-out="object.hours"/> giờ</td>
+                </tr>
+                <tr style="background-color: #f0f4f8;">
+                    <td style="color: #64748b;">Hệ số OT:</td>
+                    <td><t t-out="object.factor"/>x</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- CTA Button -->
+        <div style="text-align: center; margin: 30px 0;">
+            <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;action=sg3d_overtime_approval_cost.action_sg3d_overtime_request&amp;model=sg3d.overtime.request&amp;view_type=form"
+               style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 14px 35px; border-radius: 6px; font-weight: 600; font-size: 14px;">
+                ✅ Xem &amp; Phê Duyệt Ngay
+            </a>
+        </div>
+
+        <div style="border-top: 1px dashed #e2e8f0; padding-top: 20px; margin-top: 25px;">
+            <p style="margin: 0; font-size: 12px; color: #94a3b8; text-align: center;">
+                📌 Vui lòng đăng nhập hệ thống để phê duyệt hoặc từ chối yêu cầu này.
+            </p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="background-color: #f8fafc; padding: 20px 30px; border: 1px solid #e0e0e0; border-top: none; border-radius: 0 0 8px 8px;">
+        <p style="margin: 0; font-size: 12px; color: #64748b; text-align: center;">
+            Email được gửi tự động từ <strong style="color: #1e3a5f;">Hệ thống ERP Star Global 3D</strong>
+        </p>
+    </div>
+</div>
+            </field>
+        </record>
+
+        <!-- Template 2: Gửi tới HR Cấp 2 sau khi Cấp 1 duyệt -->
+        <record id="email_template_ot_manager_approved_to_hr" model="mail.template">
+            <field name="name">OT: Chờ HR duyệt Cấp 2</field>
+            <field name="model_id" ref="model_sg3d_overtime_request"/>
+            <field name="subject">📋 [OT] Chờ HR duyệt Cấp 2 – {{ object.name }} ({{ object.employee_id.name }})</field>
+            <field name="email_to">{{ object.hr_approver_id.partner_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: #333333; max-width: 650px; margin: 0 auto;">
+    <!-- Header -->
+    <div style="background-color: #0f766e; color: #ffffff; padding: 25px 30px; border-radius: 8px 8px 0 0;">
+        <div style="font-size: 11px; color: #99f6e4; margin-bottom: 8px; letter-spacing: 2px;">STAR GLOBAL 3D</div>
+        <h1 style="margin: 0; font-size: 20px; font-weight: 600;">📋 YÊU CẦU OT — CHỜ HR DUYỆT CẤP 2</h1>
+        <p style="margin: 8px 0 0; font-size: 14px; opacity: 0.9;">Quản lý Cấp 1 đã phê duyệt</p>
+    </div>
+
+    <!-- Body -->
+    <div style="background-color: #ffffff; padding: 30px; border: 1px solid #e0e0e0; border-top: none;">
+        <p style="margin: 0 0 20px; font-size: 15px; color: #2d3748;">
+            Xin chào <strong><t t-out="object.hr_approver_id.name"/></strong>,
+        </p>
+        <p style="margin: 0 0 25px; font-size: 14px; color: #4a5568; line-height: 1.6;">
+            Yêu cầu tăng ca của <strong><t t-out="object.employee_id.name"/></strong> đã được Quản lý Cấp 1 (<t t-out="object.approver_id.name"/>) phê duyệt và đang chờ HR xác nhận lần cuối.
+        </p>
+
+        <!-- Info Box -->
+        <div style="background-color: #f0fdfb; border: 1px solid #99f6e4; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <div style="font-size: 12px; font-weight: 600; color: #0f766e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px;">📊 Thông tin OT</div>
+            <table cellpadding="6" cellspacing="0" width="100%" style="font-size: 14px;">
+                <tr>
+                    <td style="color: #64748b; width: 40%;">Mã OT:</td>
+                    <td style="font-weight: 600; color: #0f766e;"><t t-out="object.name"/></td>
+                </tr>
+                <tr style="background-color: #f0fdfb;">
+                    <td style="color: #64748b;">Nhân viên:</td>
+                    <td style="font-weight: 600;"><t t-out="object.employee_id.name"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Dự án:</td>
+                    <td><t t-out="object.project_id.name"/></td>
+                </tr>
+                <tr style="background-color: #f0fdfb;">
+                    <td style="color: #64748b;">Công việc:</td>
+                    <td><t t-out="object.task_id.name"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Thời gian:</td>
+                    <td><t t-out="object.date_start"/> – <t t-out="object.date_end"/></td>
+                </tr>
+                <tr style="background-color: #f0fdfb;">
+                    <td style="color: #64748b;">Giờ đề xuất:</td>
+                    <td><t t-out="object.hours"/> giờ</td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Giờ Cấp 1 duyệt:</td>
+                    <td style="font-weight: 700; color: #059669; font-size: 16px;"><t t-out="object.approved_hours"/> giờ</td>
+                </tr>
+                <tr style="background-color: #f0fdfb;">
+                    <td style="color: #64748b;">Ghi chú QL:</td>
+                    <td style="font-style: italic;"><t t-out="object.manager_note or '(Không có)'"/></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- CTA Button -->
+        <div style="text-align: center; margin: 30px 0;">
+            <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;action=sg3d_overtime_approval_cost.action_sg3d_overtime_request&amp;model=sg3d.overtime.request&amp;view_type=form"
+               style="display: inline-block; background-color: #0f766e; color: #ffffff; text-decoration: none; padding: 14px 35px; border-radius: 6px; font-weight: 600; font-size: 14px;">
+                ✅ Xem &amp; Phê Duyệt Cấp 2
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="background-color: #f8fafc; padding: 20px 30px; border: 1px solid #e0e0e0; border-top: none; border-radius: 0 0 8px 8px;">
+        <p style="margin: 0; font-size: 12px; color: #64748b; text-align: center;">
+            Email được gửi tự động từ <strong style="color: #1e3a5f;">Hệ thống ERP Star Global 3D</strong>
+        </p>
+    </div>
+</div>
+            </field>
+        </record>
+
+        <!-- Template 3: Gửi tới Nhân viên khi OT được duyệt hoàn tất -->
+        <record id="email_template_ot_approved_to_employee" model="mail.template">
+            <field name="name">OT: Yêu cầu tăng ca đã được phê duyệt</field>
+            <field name="model_id" ref="model_sg3d_overtime_request"/>
+            <field name="subject">✅ [OT] Yêu cầu tăng ca của bạn đã được phê duyệt – {{ object.name }}</field>
+            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: #333333; max-width: 650px; margin: 0 auto;">
+    <!-- Header -->
+    <div style="background-color: #15803d; color: #ffffff; padding: 25px 30px; border-radius: 8px 8px 0 0;">
+        <div style="font-size: 11px; color: #bbf7d0; margin-bottom: 8px; letter-spacing: 2px;">STAR GLOBAL 3D</div>
+        <h1 style="margin: 0; font-size: 20px; font-weight: 600;">✅ YÊU CẦU TĂNG CA ĐÃ ĐƯỢC PHÊ DUYỆT</h1>
+    </div>
+
+    <!-- Body -->
+    <div style="background-color: #ffffff; padding: 30px; border: 1px solid #e0e0e0; border-top: none;">
+        <p style="margin: 0 0 20px; font-size: 15px; color: #2d3748;">
+            Xin chào <strong><t t-out="object.employee_id.name"/></strong>,
+        </p>
+        <p style="margin: 0 0 25px; font-size: 14px; color: #4a5568; line-height: 1.6;">
+            Yêu cầu tăng ca của bạn đã được <strong>phê duyệt hoàn tất</strong> bởi Quản lý và Bộ phận HR.
+        </p>
+
+        <!-- Info Box -->
+        <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <table cellpadding="6" cellspacing="0" width="100%" style="font-size: 14px;">
+                <tr>
+                    <td style="color: #64748b; width: 40%;">Mã OT:</td>
+                    <td style="font-weight: 600; color: #15803d;"><t t-out="object.name"/></td>
+                </tr>
+                <tr style="background-color: #dcfce7;">
+                    <td style="color: #64748b;">Dự án:</td>
+                    <td><t t-out="object.project_id.name"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Công việc:</td>
+                    <td><t t-out="object.task_id.name"/></td>
+                </tr>
+                <tr style="background-color: #dcfce7;">
+                    <td style="color: #64748b;">Thời gian:</td>
+                    <td><t t-out="object.date_start"/> – <t t-out="object.date_end"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Số giờ được duyệt:</td>
+                    <td style="font-weight: 700; color: #15803d; font-size: 18px;"><t t-out="object.approved_hours"/> giờ</td>
+                </tr>
+                <tr style="background-color: #dcfce7;">
+                    <td style="color: #64748b;">Hệ số OT:</td>
+                    <td><t t-out="object.factor"/>x</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- CTA -->
+        <div style="text-align: center; margin: 30px 0;">
+            <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;action=sg3d_overtime_approval_cost.action_sg3d_overtime_request&amp;model=sg3d.overtime.request&amp;view_type=form"
+               style="display: inline-block; background-color: #15803d; color: #ffffff; text-decoration: none; padding: 12px 30px; border-radius: 6px; font-weight: 600; font-size: 14px;">
+                📄 Xem Chi Tiết OT
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="background-color: #f8fafc; padding: 20px 30px; border: 1px solid #e0e0e0; border-top: none; border-radius: 0 0 8px 8px;">
+        <p style="margin: 0; font-size: 12px; color: #64748b; text-align: center;">
+            Email được gửi tự động từ <strong style="color: #1e3a5f;">Hệ thống ERP Star Global 3D</strong>
+        </p>
+    </div>
+</div>
+            </field>
+        </record>
+
+        <!-- Template 4: Gửi tới Nhân viên khi OT bị từ chối -->
+        <record id="email_template_ot_rejected_to_employee" model="mail.template">
+            <field name="name">OT: Yêu cầu tăng ca bị từ chối</field>
+            <field name="model_id" ref="model_sg3d_overtime_request"/>
+            <field name="subject">❌ [OT] Yêu cầu tăng ca của bạn bị từ chối – {{ object.name }}</field>
+            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: #333333; max-width: 650px; margin: 0 auto;">
+    <!-- Header -->
+    <div style="background-color: #b91c1c; color: #ffffff; padding: 25px 30px; border-radius: 8px 8px 0 0;">
+        <div style="font-size: 11px; color: #fecaca; margin-bottom: 8px; letter-spacing: 2px;">STAR GLOBAL 3D</div>
+        <h1 style="margin: 0; font-size: 20px; font-weight: 600;">❌ YÊU CẦU TĂNG CA BỊ TỪ CHỐI</h1>
+    </div>
+
+    <!-- Body -->
+    <div style="background-color: #ffffff; padding: 30px; border: 1px solid #e0e0e0; border-top: none;">
+        <p style="margin: 0 0 20px; font-size: 15px; color: #2d3748;">
+            Xin chào <strong><t t-out="object.employee_id.name"/></strong>,
+        </p>
+        <p style="margin: 0 0 25px; font-size: 14px; color: #4a5568; line-height: 1.6;">
+            Rất tiếc, yêu cầu tăng ca của bạn đã bị <strong>từ chối</strong> bởi <t t-out="object.rejected_by_id.name"/>.
+        </p>
+
+        <!-- Info Box -->
+        <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+            <table cellpadding="6" cellspacing="0" width="100%" style="font-size: 14px;">
+                <tr>
+                    <td style="color: #64748b; width: 40%;">Mã OT:</td>
+                    <td style="font-weight: 600; color: #b91c1c;"><t t-out="object.name"/></td>
+                </tr>
+                <tr style="background-color: #fee2e2;">
+                    <td style="color: #64748b;">Dự án:</td>
+                    <td><t t-out="object.project_id.name"/></td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Thời gian:</td>
+                    <td><t t-out="object.date_start"/> – <t t-out="object.date_end"/></td>
+                </tr>
+                <tr style="background-color: #fee2e2;">
+                    <td style="color: #64748b;">Số giờ đề xuất:</td>
+                    <td><t t-out="object.hours"/> giờ</td>
+                </tr>
+                <tr>
+                    <td style="color: #64748b;">Người từ chối:</td>
+                    <td style="font-weight: 600;"><t t-out="object.rejected_by_id.name"/></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Reject Reason -->
+        <t t-if="object.reject_reason">
+            <div style="background-color: #fffbeb; border-left: 4px solid #f59e0b; padding: 15px 20px; margin-bottom: 25px; border-radius: 0 6px 6px 0;">
+                <div style="font-size: 12px; font-weight: 600; color: #92400e; margin-bottom: 8px;">💬 Lý do từ chối</div>
+                <div style="font-size: 14px; color: #78350f; line-height: 1.6;"><t t-out="object.reject_reason"/></div>
+            </div>
+        </t>
+
+        <p style="font-size: 13px; color: #64748b; margin: 0 0 20px;">
+            Bạn có thể chỉnh sửa và gửi lại yêu cầu nếu cần thiết.
+        </p>
+
+        <!-- CTA -->
+        <div style="text-align: center; margin: 20px 0;">
+            <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;action=sg3d_overtime_approval_cost.action_sg3d_overtime_request&amp;model=sg3d.overtime.request&amp;view_type=form"
+               style="display: inline-block; background-color: #64748b; color: #ffffff; text-decoration: none; padding: 12px 30px; border-radius: 6px; font-weight: 600; font-size: 14px;">
+                📄 Xem Chi Tiết &amp; Gửi Lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="background-color: #f8fafc; padding: 20px 30px; border: 1px solid #e0e0e0; border-top: none; border-radius: 0 0 8px 8px;">
+        <p style="margin: 0; font-size: 12px; color: #64748b; text-align: center;">
+            Email được gửi tự động từ <strong style="color: #1e3a5f;">Hệ thống ERP Star Global 3D</strong>
+        </p>
+    </div>
+</div>
+            </field>
+        </record>
+
+    </data>
+</odoo>

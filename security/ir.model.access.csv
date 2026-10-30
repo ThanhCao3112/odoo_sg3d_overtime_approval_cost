@@ -1,4 +1,10 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_sg3d_overtime_request_user,sg3d.overtime.request.user,model_sg3d_overtime_request,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,0
+access_sg3d_overtime_request_user,sg3d.overtime.request.user,model_sg3d_overtime_request,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,1
 access_sg3d_overtime_request_admin,sg3d.overtime.request.admin,model_sg3d_overtime_request,sg3d_overtime_approval_cost.group_sg3d_ot_admin,1,1,1,1
 access_sg3d_ot_reject_wizard_user,sg3d.ot.reject.wizard.user,model_sg3d_ot_reject_wizard,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,1
+access_sg3d_ot_approve_wizard_user,sg3d.ot.approve.wizard.user,model_sg3d_ot_approve_wizard,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,1
+access_sg3d_ot_submit_wizard_user,sg3d.ot.submit.wizard.user,model_sg3d_ot_submit_wizard,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,1
+access_sg3d_overtime_factor_rule_user,sg3d.overtime.factor.rule.user,model_sg3d_overtime_factor_rule,base.group_user,1,0,0,0
+access_sg3d_overtime_factor_rule_admin,sg3d.overtime.factor.rule.admin,model_sg3d_overtime_factor_rule,sg3d_overtime_approval_cost.group_sg3d_ot_admin,1,1,1,1
+access_sg3d_overtime_request_line_user,sg3d.overtime.request.line.user,model_sg3d_overtime_request_line,sg3d_overtime_approval_cost.group_sg3d_ot_user,1,1,1,1
+access_sg3d_overtime_request_line_admin,sg3d.overtime.request.line.admin,model_sg3d_overtime_request_line,sg3d_overtime_approval_cost.group_sg3d_ot_admin,1,1,1,1

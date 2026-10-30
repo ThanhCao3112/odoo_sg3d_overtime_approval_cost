@@ -4,6 +4,11 @@ from odoo import models, fields, api
 class ProjectTask(models.Model):
     _inherit = 'project.task'
 
+    x_starglobal_result = fields.Html(
+        string='Kết quả',
+        help="Nội dung kết quả công việc."
+    )
+
     # Trường compute store=True lấy tổng OT để tối ưu load cho Gantt
     total_ot_hours_approved = fields.Float(
         string='Tổng giờ OT đã duyệt',
@@ -25,14 +30,14 @@ class ProjectTask(models.Model):
         'sg3d.overtime.request', 'task_id', string='Overtime Requests'
     )
 
-    @api.depends('overtime_request_ids.hours', 'overtime_request_ids.state')
+    @api.depends('overtime_request_ids.hours', 'overtime_request_ids.approved_hours', 'overtime_request_ids.state')
     def _compute_overtime_hours(self):
         for task in self:
             approved_hours = 0.0
             pending_hours = 0.0
             for ot in task.overtime_request_ids:
                 if ot.state == 'approved':
-                    approved_hours += ot.hours
+                    approved_hours += ot.approved_hours
                 elif ot.state in ('to_approve', 'manager_approved'):
                     pending_hours += ot.hours
             
